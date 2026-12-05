@@ -77,6 +77,7 @@ struct GameRecord: Identifiable, Codable, Hashable, Sendable {
     var directoryCount: Int
     var hasDefaultXEX: Bool
     var layoutName: String
+    var artworkFileName: String?
 
     init(
         id: UUID = UUID(),
@@ -91,7 +92,8 @@ struct GameRecord: Identifiable, Codable, Hashable, Sendable {
         fileCount: Int,
         directoryCount: Int,
         hasDefaultXEX: Bool,
-        layoutName: String
+        layoutName: String,
+        artworkFileName: String? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -106,6 +108,7 @@ struct GameRecord: Identifiable, Codable, Hashable, Sendable {
         self.directoryCount = directoryCount
         self.hasDefaultXEX = hasDefaultXEX
         self.layoutName = layoutName
+        self.artworkFileName = artworkFileName
     }
 }
 
