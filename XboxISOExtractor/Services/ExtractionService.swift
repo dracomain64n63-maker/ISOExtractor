@@ -1,4 +1,15 @@
 import Foundation
+#if canImport(ObjectiveC)
+import ObjectiveC
+#endif
+
+private func withChunkMemoryPool<T>(_ body: () throws -> T) rethrows -> T {
+    #if canImport(ObjectiveC)
+    return try autoreleasepool(invoking: body)
+    #else
+    return try body()
+    #endif
+}
 
 struct ExtractionService {
     private static let chunkSize = 1_048_576
@@ -30,7 +41,16 @@ struct ExtractionService {
             let totalBytes = files.reduce(UInt64(0)) { $0 + UInt64($1.size) }
             var completedBytes: UInt64 = 0
             var completedFiles = 0
+            var lastProgressUpdate = ProcessInfo.processInfo.systemUptime
 
+            func reportProgress(_ value: Double, force: Bool = false) {
+                let now = ProcessInfo.processInfo.systemUptime
+                guard force || now - lastProgressUpdate >= 0.25 else { return }
+                lastProgressUpdate = now
+                progress(value)
+            }
+
+            progress(0)
             for entry in files {
                 let destination = destinationURL(for: entry.path, root: outputURL)
                 try FileManager.default.createDirectory(
@@ -47,14 +67,18 @@ struct ExtractionService {
                     var sourceOffset = entry.dataOffset
                     while remaining > 0 {
                         let amount = Int(min(UInt64(Self.chunkSize), remaining))
-                        let bytes = try reader.read(at: sourceOffset, count: amount)
-                        try outputHandle.write(contentsOf: bytes)
-                        let copied = UInt64(bytes.count)
-                        guard copied > 0 else { throw ExtractionError.sourceEndedEarly(entry.path) }
+                        let copied = try withChunkMemoryPool { () throws -> UInt64 in
+                            let bytes = try reader.read(at: sourceOffset, count: amount)
+                            guard !bytes.isEmpty else {
+                                throw ExtractionError.sourceEndedEarly(entry.path)
+                            }
+                            try outputHandle.write(contentsOf: bytes)
+                            return UInt64(bytes.count)
+                        }
                         sourceOffset += copied
                         remaining -= copied
                         completedBytes += copied
-                        progress(totalBytes > 0 ? Double(completedBytes) / Double(totalBytes) : 0)
+                        reportProgress(totalBytes > 0 ? Double(completedBytes) / Double(totalBytes) : 0)
                     }
                     try outputHandle.close()
                 } catch {
@@ -64,11 +88,11 @@ struct ExtractionService {
 
                 completedFiles += 1
                 if totalBytes == 0 {
-                    progress(Double(completedFiles) / Double(max(1, files.count)))
+                    reportProgress(Double(completedFiles) / Double(max(1, files.count)))
                 }
             }
 
-            progress(1)
+            reportProgress(1, force: true)
             return outputURL
         } catch {
             try? FileManager.default.removeItem(at: outputURL)
@@ -103,13 +127,24 @@ struct ExtractionService {
         do {
             var cursor = start
             let length = end - start
+            var lastProgressUpdate = ProcessInfo.processInfo.systemUptime
+            progress(0)
             while cursor < end {
                 let amount = Int(min(UInt64(Self.chunkSize), end - cursor))
-                let chunk = try reader.read(at: cursor, count: amount)
-                guard !chunk.isEmpty else { throw ExtractionError.sourceEndedEarly("XISO export") }
-                try outputHandle.write(contentsOf: chunk)
-                cursor += UInt64(chunk.count)
-                progress(Double(cursor - start) / Double(length))
+                let copied = try withChunkMemoryPool { () throws -> UInt64 in
+                    let chunk = try reader.read(at: cursor, count: amount)
+                    guard !chunk.isEmpty else {
+                        throw ExtractionError.sourceEndedEarly("XISO export")
+                    }
+                    try outputHandle.write(contentsOf: chunk)
+                    return UInt64(chunk.count)
+                }
+                cursor += copied
+                let now = ProcessInfo.processInfo.systemUptime
+                if now - lastProgressUpdate >= 0.25 {
+                    lastProgressUpdate = now
+                    progress(Double(cursor - start) / Double(length))
+                }
             }
             try outputHandle.close()
         } catch {
