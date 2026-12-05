@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import UIKit
 
 @MainActor
 final class GameLibraryStore: ObservableObject {
@@ -13,6 +14,7 @@ final class GameLibraryStore: ObservableObject {
     private let isoDirectory: URL
     private let godDirectory: URL
     private let exportsDirectory: URL
+    private let artworkDirectory: URL
     private let indexURL: URL
 
     init() {
@@ -24,14 +26,17 @@ final class GameLibraryStore: ObservableObject {
         godDirectory = sourceDirectory.appendingPathComponent("GOD", isDirectory: true)
         exportsDirectory = manager.urls(for: .documentDirectory, in: .userDomainMask).first!
             .appendingPathComponent("Extracted Games", isDirectory: true)
+        artworkDirectory = rootDirectory.appendingPathComponent("Artwork", isDirectory: true)
         indexURL = rootDirectory.appendingPathComponent("library.json")
 
         do {
             try manager.createDirectory(at: isoDirectory, withIntermediateDirectories: true)
             try manager.createDirectory(at: godDirectory, withIntermediateDirectories: true)
             try manager.createDirectory(at: exportsDirectory, withIntermediateDirectories: true)
+            try manager.createDirectory(at: artworkDirectory, withIntermediateDirectories: true)
             loadIndex()
             removeMissingRecords()
+            Task { await populateMissingArtwork() }
         } catch {
             statusMessage = error.localizedDescription
         }
@@ -51,9 +56,11 @@ final class GameLibraryStore: ObservableObject {
         let destination = uniqueDestination(in: isoDirectory, originalName: sourceURL.lastPathComponent)
         do {
             try fileManager.copyItem(at: sourceURL, to: destination)
-            let parsed = try await Task.detached(priority: .userInitiated) {
+            let (parsed, artworkData) = try await Task.detached(priority: .userInitiated) {
                 let reader = try FileDiscImageReader(url: destination)
-                return try XDVDFSParser().parse(reader: reader, sourceType: .discImage)
+                let parsed = try XDVDFSParser().parse(reader: reader, sourceType: .discImage)
+                let artwork = GameArtworkExtractor().extract(reader: reader, parsedImage: parsed)
+                return (parsed, artwork)
             }.value
             let reader = try FileDiscImageReader(url: destination)
             let record = try makeRecord(
@@ -62,7 +69,8 @@ final class GameLibraryStore: ObservableObject {
                 sourceType: .discImage,
                 displayName: sourceURL.deletingPathExtension().lastPathComponent,
                 parsedImage: parsed,
-                reader: reader
+                reader: reader,
+                artworkData: artworkData
             )
             games.insert(record, at: 0)
             try saveIndex()
@@ -93,15 +101,22 @@ final class GameLibraryStore: ObservableObject {
                 try fileManager.copyItem(at: package.header, to: headerDestination)
                 try fileManager.copyItem(at: package.dataFolder, to: dataDestination)
 
+                let (parsed, xexArtworkData) = try await Task.detached(priority: .utility) {
+                    let reader = try GODDiscImageReader(headerURL: headerDestination)
+                    let parsed = try XDVDFSParser().parse(reader: reader, sourceType: .gamesOnDemand)
+                    let artwork = GameArtworkExtractor().extract(reader: reader, parsedImage: parsed)
+                    return (parsed, artwork)
+                }.value
+                let artworkData = GameArtworkExtractor().extractPackageThumbnail(from: headerDestination) ?? xexArtworkData
                 let reader = try GODDiscImageReader(headerURL: headerDestination)
-                let parsed = try XDVDFSParser().parse(reader: reader, sourceType: .gamesOnDemand)
                 let record = try makeRecord(
                     sourceURL: headerDestination,
                     sourceRelativePath: "GOD/\(idFolder.lastPathComponent)/\(headerDestination.lastPathComponent)",
                     sourceType: .gamesOnDemand,
                     displayName: package.header.lastPathComponent,
                     parsedImage: parsed,
-                    reader: reader
+                    reader: reader,
+                    artworkData: artworkData
                 )
                 games.insert(record, at: 0)
                 importedCount += 1
@@ -173,6 +188,9 @@ final class GameLibraryStore: ObservableObject {
 
     func delete(_ game: GameRecord) {
         let sourceURL = sourceURL(for: game)
+        if let artworkFileName = game.artworkFileName {
+            try? fileManager.removeItem(at: artworkDirectory.appendingPathComponent(artworkFileName))
+        }
         try? fileManager.removeItem(at: sourceURL)
         if game.sourceType == .gamesOnDemand {
             try? fileManager.removeItem(at: sourceURL.appendingPathExtension("data"))
@@ -188,13 +206,20 @@ final class GameLibraryStore: ObservableObject {
 
     var extractedGamesDirectory: URL { exportsDirectory }
 
+    func artworkURL(for game: GameRecord) -> URL? {
+        guard let name = game.artworkFileName else { return nil }
+        let url = artworkDirectory.appendingPathComponent(name)
+        return fileManager.fileExists(atPath: url.path) ? url : nil
+    }
+
     private func makeRecord(
         sourceURL: URL,
         sourceRelativePath: String,
         sourceType: GameSourceType,
         displayName: String,
         parsedImage: ParsedXDVDFSImage,
-        reader: DiscImageReader
+        reader: DiscImageReader,
+        artworkData: Data?
     ) throws -> GameRecord {
         let executable = parsedImage.fileEntries.first(where: \.isExecutable)
         let metadata: XEXMetadata?
@@ -218,7 +243,11 @@ final class GameLibraryStore: ObservableObject {
             fileSize = headerSize + dataSize
         }
 
+        let recordID = UUID()
+        let artworkFileName = cacheArtwork(artworkData, for: recordID)
+
         return GameRecord(
+            id: recordID,
             displayName: Self.cleanedDisplayName(displayName),
             sourceFileName: sourceURL.lastPathComponent,
             sourceRelativePath: sourceRelativePath,
@@ -229,8 +258,55 @@ final class GameLibraryStore: ObservableObject {
             fileCount: parsedImage.fileEntries.count,
             directoryCount: parsedImage.directoryEntries.count,
             hasDefaultXEX: parsedImage.hasDefaultXEX,
-            layoutName: parsedImage.info.layoutName
+            layoutName: parsedImage.info.layoutName,
+            artworkFileName: artworkFileName
         )
+    }
+
+    private func cacheArtwork(_ data: Data?, for id: UUID) -> String? {
+        guard let data, data.count <= 8 * 1_024 * 1_024,
+              let image = UIImage(data: data),
+              image.size.width >= 48, image.size.height >= 48,
+              let pngData = image.pngData() else { return nil }
+        let fileName = "\(id.uuidString).png"
+        let destination = artworkDirectory.appendingPathComponent(fileName)
+        do {
+            try pngData.write(to: destination, options: .atomic)
+            return fileName
+        } catch {
+            return nil
+        }
+    }
+
+    private func populateMissingArtwork() async {
+        let pending = games.filter { $0.artworkFileName == nil }
+        guard !pending.isEmpty else { return }
+
+        var changed = false
+        for game in pending {
+            let sourceRoot = sourceDirectory
+            let artworkData: Data?
+            do {
+                artworkData = try await Task.detached(priority: .utility) {
+                    let gameURL = sourceRoot.appendingPathComponent(game.sourceRelativePath)
+                    if game.sourceType == .gamesOnDemand,
+                       let packageArtwork = GameArtworkExtractor().extractPackageThumbnail(from: gameURL) {
+                        return packageArtwork
+                    }
+                    let reader = try Self.makeReader(for: game, sourceRoot: sourceRoot)
+                    let parsed = try XDVDFSParser().parse(reader: reader, sourceType: game.sourceType)
+                    return GameArtworkExtractor().extract(reader: reader, parsedImage: parsed)
+                }.value
+            } catch {
+                artworkData = nil
+            }
+
+            guard let fileName = cacheArtwork(artworkData, for: game.id),
+                  let index = games.firstIndex(where: { $0.id == game.id }) else { continue }
+            games[index].artworkFileName = fileName
+            changed = true
+        }
+        if changed { try? saveIndex() }
     }
 
     private func sourceURL(for game: GameRecord) -> URL {
