@@ -1,0 +1,206 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 60;
+	objects = {
+
+		000000000000000000000001 /* XboxISOExtractorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/App/XboxISOExtractorApp.swift"; sourceTree = "<group>"; };
+		000000000000000000000002 /* XboxModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Models/XboxModels.swift"; sourceTree = "<group>"; };
+		000000000000000000000003 /* DiscImageReaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Services/DiscImageReaders.swift"; sourceTree = "<group>"; };
+		000000000000000000000004 /* ExtractionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Services/ExtractionService.swift"; sourceTree = "<group>"; };
+		000000000000000000000005 /* GameLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Services/GameLibraryStore.swift"; sourceTree = "<group>"; };
+		000000000000000000000006 /* XDVDFSParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Services/XDVDFSParser.swift"; sourceTree = "<group>"; };
+		000000000000000000000007 /* XEXMetadataParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Services/XEXMetadataParser.swift"; sourceTree = "<group>"; };
+		000000000000000000000008 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/AppTheme.swift"; sourceTree = "<group>"; };
+		000000000000000000000009 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/ContentView.swift"; sourceTree = "<group>"; };
+		00000000000000000000000A /* ConversionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/ConversionView.swift"; sourceTree = "<group>"; };
+		00000000000000000000000B /* ExportPickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/ExportPickers.swift"; sourceTree = "<group>"; };
+		00000000000000000000000C /* ExtractionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/ExtractionView.swift"; sourceTree = "<group>"; };
+		00000000000000000000000D /* GameDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/GameDetailView.swift"; sourceTree = "<group>"; };
+		00000000000000000000000E /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/LibraryView.swift"; sourceTree = "<group>"; };
+		00000000000000000000000F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XboxISOExtractor/Views/SettingsView.swift"; sourceTree = "<group>"; };
+		00000000000000000000012D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "XboxISOExtractor/Assets.xcassets"; sourceTree = "<group>"; };
+		00000000000000000000012E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012D /* Assets.xcassets */; };
+		0000000000000000000000CB /* XboxISOExtractor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = XboxISOExtractor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		000000000000000000000065 /* XboxISOExtractorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* XboxISOExtractorApp.swift */; };
+		000000000000000000000066 /* XboxModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000002 /* XboxModels.swift */; };
+		000000000000000000000067 /* DiscImageReaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* DiscImageReaders.swift */; };
+		000000000000000000000068 /* ExtractionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000004 /* ExtractionService.swift */; };
+		000000000000000000000069 /* GameLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000005 /* GameLibraryStore.swift */; };
+		00000000000000000000006A /* XDVDFSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000006 /* XDVDFSParser.swift */; };
+		00000000000000000000006B /* XEXMetadataParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000007 /* XEXMetadataParser.swift */; };
+		00000000000000000000006C /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008 /* AppTheme.swift */; };
+		00000000000000000000006D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000009 /* ContentView.swift */; };
+		00000000000000000000006E /* ConversionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000A /* ConversionView.swift */; };
+		00000000000000000000006F /* ExportPickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000B /* ExportPickers.swift */; };
+		000000000000000000000070 /* ExtractionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000C /* ExtractionView.swift */; };
+		000000000000000000000071 /* GameDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000D /* GameDetailView.swift */; };
+		000000000000000000000072 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000E /* LibraryView.swift */; };
+		000000000000000000000073 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000F /* SettingsView.swift */; };
+
+		0000000000000000000000CD /* Source Files */ = {isa = PBXGroup; children = (
+			000000000000000000000001 /* XboxISOExtractorApp.swift */,
+			000000000000000000000002 /* XboxModels.swift */,
+			000000000000000000000003 /* DiscImageReaders.swift */,
+			000000000000000000000004 /* ExtractionService.swift */,
+			000000000000000000000005 /* GameLibraryStore.swift */,
+			000000000000000000000006 /* XDVDFSParser.swift */,
+			000000000000000000000007 /* XEXMetadataParser.swift */,
+			000000000000000000000008 /* AppTheme.swift */,
+			000000000000000000000009 /* ContentView.swift */,
+			00000000000000000000000A /* ConversionView.swift */,
+			00000000000000000000000B /* ExportPickers.swift */,
+			00000000000000000000000C /* ExtractionView.swift */,
+			00000000000000000000000D /* GameDetailView.swift */,
+			00000000000000000000000E /* LibraryView.swift */,
+			00000000000000000000000F /* SettingsView.swift */,
+			00000000000000000000012D /* Assets.xcassets */,
+		); name = "Source Files"; sourceTree = "<group>"; };
+		0000000000000000000000CC /* Products */ = {isa = PBXGroup; children = (0000000000000000000000CB /* XboxISOExtractor.app */,); name = Products; sourceTree = "<group>"; };
+		0000000000000000000000D7 = {isa = PBXGroup; children = (0000000000000000000000CD /* Source Files */, 0000000000000000000000CC /* Products */,); sourceTree = "<group>"; };
+
+		0000000000000000000000D0 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+			000000000000000000000065 /* XboxISOExtractorApp.swift in Sources */,
+			000000000000000000000066 /* XboxModels.swift in Sources */,
+			000000000000000000000067 /* DiscImageReaders.swift in Sources */,
+			000000000000000000000068 /* ExtractionService.swift in Sources */,
+			000000000000000000000069 /* GameLibraryStore.swift in Sources */,
+			00000000000000000000006A /* XDVDFSParser.swift in Sources */,
+			00000000000000000000006B /* XEXMetadataParser.swift in Sources */,
+			00000000000000000000006C /* AppTheme.swift in Sources */,
+			00000000000000000000006D /* ContentView.swift in Sources */,
+			00000000000000000000006E /* ConversionView.swift in Sources */,
+			00000000000000000000006F /* ExportPickers.swift in Sources */,
+			000000000000000000000070 /* ExtractionView.swift in Sources */,
+			000000000000000000000071 /* GameDetailView.swift in Sources */,
+			000000000000000000000072 /* LibraryView.swift in Sources */,
+			000000000000000000000073 /* SettingsView.swift in Sources */,
+		); runOnlyForDeploymentPostprocessing = 0; };
+		0000000000000000000000CE /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		0000000000000000000000CF /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000012E /* Assets.xcassets in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+
+		0000000000000000000000CA /* XboxISOExtractor */ = {isa = PBXNativeTarget; buildConfigurationList = 0000000000000000000000D2; buildPhases = (0000000000000000000000D0 /* Sources */, 0000000000000000000000CE /* Frameworks */, 0000000000000000000000CF /* Resources */,); buildRules = (); dependencies = (); name = XboxISOExtractor; productName = XboxISOExtractor; productReference = 0000000000000000000000CB /* XboxISOExtractor.app */; productType = "com.apple.product-type.application"; };
+		0000000000000000000000C9 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2630; TargetAttributes = {0000000000000000000000CA = {CreatedOnToolsVersion = 26.3; }; }; }; buildConfigurationList = 0000000000000000000000D1; compatibilityVersion = "Xcode 15.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = 0000000000000000000000D7; productRefGroup = 0000000000000000000000CC; projectDirPath = ""; projectRoot = ""; targets = (0000000000000000000000CA /* XboxISOExtractor */,); };
+
+		0000000000000000000000D3 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			}; name = Debug; };
+		0000000000000000000000D4 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				GCC_OPTIMIZATION_LEVEL = s;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			}; name = Release; };
+		0000000000000000000000D5 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Xbox ISO Extractor";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.squirtletugs.xboxisoextractor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			}; name = Debug; };
+		0000000000000000000000D6 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Xbox ISO Extractor";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.squirtletugs.xboxisoextractor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			}; name = Release; };
+		0000000000000000000000D1 /* Build configuration list for PBXProject */ = {isa = XCConfigurationList; buildConfigurations = (0000000000000000000000D3 /* Debug */, 0000000000000000000000D4 /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		0000000000000000000000D2 /* Build configuration list for PBXNativeTarget */ = {isa = XCConfigurationList; buildConfigurations = (0000000000000000000000D5 /* Debug */, 0000000000000000000000D6 /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 0000000000000000000000C9 /* Project object */;
+}
