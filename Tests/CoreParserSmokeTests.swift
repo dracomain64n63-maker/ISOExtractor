@@ -73,6 +73,27 @@ private func makeSyntheticXISO(partitionBase: Int = 0) -> Data {
     return image
 }
 
+private func makeOnePixelPNG() -> Data {
+    Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pV8AAAAASUVORK5CYII=")!
+}
+
+private func makeSyntheticXDBF(icon: Data) -> Data {
+    var xdbf = Data(repeating: 0, count: 24 + 18)
+    xdbf.replaceSubrange(0..<4, with: Data("XDBF".utf8))
+    putUInt32BE(0x0001_0000, into: &xdbf, at: 4)
+    putUInt32BE(1, into: &xdbf, at: 8)   // Entry table capacity
+    putUInt32BE(1, into: &xdbf, at: 12)  // Entries used
+    putUInt32BE(0, into: &xdbf, at: 16)  // Free table capacity
+    putUInt32BE(0, into: &xdbf, at: 20)  // Free entries used
+    xdbf[24] = 0
+    xdbf[25] = 2 // Image namespace
+    for index in 0..<8 { xdbf[26 + index] = index == 6 ? 0x80 : 0 }
+    putUInt32BE(0, into: &xdbf, at: 34)
+    putUInt32BE(UInt32(icon.count), into: &xdbf, at: 38)
+    xdbf.append(icon)
+    return xdbf
+}
+
 private func makeXEX() -> Data {
     var xex = Data(repeating: 0, count: 0x60)
     xex.replaceSubrange(0..<4, with: Data("XEX2".utf8))
@@ -82,6 +103,7 @@ private func makeXEX() -> Data {
     putUInt32BE(0x1234_5678, into: &xex, at: 0x44)
     putUInt32BE(0x8765_4321, into: &xex, at: 0x48)
     putUInt32BE(0x4D53_07E6, into: &xex, at: 0x4C)
+    xex.append(makeSyntheticXDBF(icon: makeOnePixelPNG()))
     return xex
 }
 
@@ -105,6 +127,8 @@ private func testDiscImageParsingAndExtraction(root: URL) throws -> (URL, Parsed
     let metadata = try XEXMetadataParser().parse(reader: reader, offset: xexEntry.dataOffset, size: xexEntry.size)
     try expect(metadata?.formattedTitleID == "4D5307E6", "XEX title ID parsing failed")
     try expect(metadata?.formattedVersion == "1.2.13398.120", "XEX version parsing failed")
+    let artwork = GameArtworkExtractor().extract(reader: reader, parsedImage: parsed)
+    try expect(artwork == makeOnePixelPNG(), "XEX XDBF title icon extraction failed")
 
     let outputRoot = root.appendingPathComponent("exports", isDirectory: true)
     let extracted = try ExtractionService.extract(
@@ -166,6 +190,40 @@ private func testXGD3PartitionLayout(root: URL) throws {
     let exportedImage = try XDVDFSParser().parse(reader: exportedReader, sourceType: .discImage)
     try expect(exportedImage.info.layoutName == "Raw XISO", "XGD3-to-XISO export did not rebase the partition")
     try expect(exportedImage.hasDefaultXEX, "XGD3-to-XISO export lost the game executable")
+}
+
+private func testLegacyGameRecordDecoding() throws {
+    let legacy = GameRecord(
+        displayName: "Compatibility Test",
+        sourceFileName: "compatibility.iso",
+        sourceRelativePath: "ISO/compatibility.iso",
+        sourceType: .discImage,
+        fileSize: 1_024,
+        fileCount: 1,
+        directoryCount: 0,
+        hasDefaultXEX: true,
+        layoutName: "Raw XISO"
+    )
+    let encoded = try JSONEncoder().encode(legacy)
+    var object = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
+    object.removeValue(forKey: "artworkFileName")
+    let oldFormat = try JSONSerialization.data(withJSONObject: object)
+    let decoded = try JSONDecoder().decode(GameRecord.self, from: oldFormat)
+    try expect(decoded.artworkFileName == nil, "Legacy library records did not decode without artwork metadata")
+}
+
+private func testGODPackageThumbnail(root: URL) throws {
+    let png = makeOnePixelPNG()
+    var header = Data(repeating: 0, count: 0x971A)
+    header.replaceSubrange(0..<4, with: Data("LIVE".utf8))
+    putUInt32BE(UInt32(png.count), into: &header, at: 0x1712)
+    putUInt32BE(UInt32(png.count), into: &header, at: 0x1716)
+    header.replaceSubrange(0x571A..<(0x571A + png.count), with: png)
+    let headerURL = root.appendingPathComponent("thumbnail-package")
+    try write(header, to: headerURL)
+
+    let extracted = GameArtworkExtractor().extractPackageThumbnail(from: headerURL)
+    try expect(extracted == png, "GOD title thumbnail extraction failed")
 }
 
 private func testGODReader(imageData: Data, root: URL) throws {
@@ -336,9 +394,11 @@ private struct CoreParserSmokeTests {
         let rawImage = try Data(contentsOf: isoURL)
         try testXGD3PartitionLayout(root: testRoot)
         try testGODReader(imageData: rawImage, root: testRoot)
+        try testGODPackageThumbnail(root: testRoot)
+        try testLegacyGameRecordDecoding()
         try testLargeStreamingExtraction(root: testRoot)
         try testMalformedImageRejected(root: testRoot)
         try testUnsafePathRejected(root: testRoot)
-        print("PASS: raw XISO and XGD3 detection, nested XDVDFS listing, XEX metadata, full extraction, game-files extraction, XISO export/re-import, GOD hash-gap mapping, 32 MiB bounded-memory streaming extraction, throttled monotonic progress, malformed-image rejection, and unsafe-path rejection")
+        print("PASS: raw XISO and XGD3 detection, nested XDVDFS listing, XEX metadata, full extraction, game-files extraction, XISO export/re-import, GOD hash-gap mapping, XEX XDBF title icon extraction, GOD package title thumbnail extraction, backward-compatible library decoding, 32 MiB bounded-memory streaming extraction, throttled monotonic progress, malformed-image rejection, and unsafe-path rejection")
     }
 }
