@@ -1,0 +1,74 @@
+
+name: Build Xbox ISO Extractor IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build iOS IPA
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Run parser and extraction tests
+        run: bash Tests/run-core-tests.sh
+
+      - name: Validate Xcode project and shared scheme
+        run: |
+          set -euo pipefail
+          xcodebuild -list \
+            -project XboxISOExtractor.xcodeproj
+
+      - name: Build iOS app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project XboxISOExtractor.xcodeproj \
+            -scheme XboxISOExtractor \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/XboxISOExtractor-DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/XboxISOExtractor-DerivedData/Build/Products/Release-iphoneos/XboxISOExtractor.app"
+          PACKAGE_ROOT="$RUNNER_TEMP/XboxISOExtractor-IPAPackage"
+
+          test -d "$APP_PATH"
+          mkdir -p "$PACKAGE_ROOT/Payload"
+          /usr/bin/ditto "$APP_PATH" "$PACKAGE_ROOT/Payload/XboxISOExtractor.app"
+
+          cd "$PACKAGE_ROOT"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/XboxISOExtractor.ipa" Payload
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/XboxISOExtractor.ipa"
+          test -s "$GITHUB_WORKSPACE/XboxISOExtractor.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XboxISOExtractor-IPA
+          path: XboxISOExtractor.ipa
+          if-no-files-found: error
+          retention-days: 14
