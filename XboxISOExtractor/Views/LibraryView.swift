@@ -193,7 +193,7 @@ struct LibraryView: View {
 
     private func gameCard(_ game: GameRecord, index: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            XboxGameArtwork(title: game.displayName, seed: index)
+            XboxGameArtwork(title: game.displayName, seed: index, artworkURL: store.artworkURL(for: game))
                 .aspectRatio(1.12, contentMode: .fit)
             Text(game.displayName)
                 .font(.system(size: 13, weight: .bold, design: .rounded))

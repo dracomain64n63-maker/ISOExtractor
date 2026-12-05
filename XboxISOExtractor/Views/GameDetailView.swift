@@ -103,7 +103,7 @@ struct GameDetailView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 11) {
-            XboxGameArtwork(title: game.displayName, seed: game.displayName.hashValue)
+            XboxGameArtwork(title: game.displayName, seed: game.displayName.hashValue, artworkURL: store.artworkURL(for: game))
                 .frame(height: 168)
             Text(game.displayName)
                 .font(.system(size: 24, weight: .bold, design: .rounded))

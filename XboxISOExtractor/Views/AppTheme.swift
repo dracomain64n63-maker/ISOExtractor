@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 extension Color {
     static let xboxGreen = Color(red: 0.20, green: 0.82, blue: 0.34)
@@ -70,6 +71,8 @@ struct XboxBrandMark: View {
 struct XboxGameArtwork: View {
     let title: String
     let seed: Int
+    var artworkURL: URL? = nil
+    @State private var loadedArtwork: UIImage?
 
     private var colors: [Color] {
         let palettes: [[Color]] = [
@@ -84,23 +87,42 @@ struct XboxGameArtwork: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .bottomLeading) {
-                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-                Circle()
-                    .stroke(Color.white.opacity(0.10), lineWidth: 1)
-                    .frame(width: geometry.size.width * 0.82)
-                    .offset(x: geometry.size.width * 0.34, y: -geometry.size.height * 0.25)
-                Circle()
-                    .fill(Color.xboxBright.opacity(0.10))
-                    .frame(width: geometry.size.width * 0.55)
-                    .blur(radius: 12)
-                    .offset(x: geometry.size.width * 0.48, y: -geometry.size.height * 0.32)
-                VStack(alignment: .leading, spacing: 6) {
+                if let loadedArtwork {
+                    Image(uiImage: loadedArtwork)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .clipped()
+                    LinearGradient(
+                        colors: [.clear, .black.opacity(0.58)],
+                        startPoint: .center,
+                        endPoint: .bottom
+                    )
+                } else {
+                    LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Circle()
+                        .stroke(Color.white.opacity(0.10), lineWidth: 1)
+                        .frame(width: geometry.size.width * 0.82)
+                        .offset(x: geometry.size.width * 0.34, y: -geometry.size.height * 0.25)
+                    Circle()
+                        .fill(Color.xboxBright.opacity(0.10))
+                        .frame(width: geometry.size.width * 0.55)
+                        .blur(radius: 12)
+                        .offset(x: geometry.size.width * 0.48, y: -geometry.size.height * 0.32)
+                }
+                if loadedArtwork == nil {
                     XboxBrandMark(size: min(geometry.size.width * 0.23, 44))
+                        .padding(12)
+                        .frame(maxHeight: .infinity, alignment: .topLeading)
+                }
+                VStack(alignment: .leading, spacing: 6) {
                     Spacer(minLength: 4)
-                    Text("XBOX 360")
-                        .font(.system(size: 8, weight: .black, design: .rounded))
-                        .tracking(2.1)
-                        .foregroundStyle(Color.xboxBright)
+                    if loadedArtwork == nil {
+                        Text("XBOX 360")
+                            .font(.system(size: 8, weight: .black, design: .rounded))
+                            .tracking(2.1)
+                            .foregroundStyle(Color.xboxBright)
+                    }
                     Text(title)
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
@@ -110,9 +132,17 @@ struct XboxGameArtwork: View {
                 .padding(12)
             }
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .task(id: artworkURL) {
+                guard let artworkURL else {
+                    loadedArtwork = nil
+                    return
+                }
+                let data = try? Data(contentsOf: artworkURL, options: .mappedIfSafe)
+                loadedArtwork = data.flatMap(UIImage.init(data:))
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Xbox themed artwork for \(title)")
+        .accessibilityLabel("Game artwork for \(title)")
     }
 }
 
