@@ -137,7 +137,7 @@ struct ConversionView: View {
             .onAppear {
                 if selectedGameID == nil { selectedGameID = store.games.first?.id }
             }
-            .onChange(of: store.games) { games in
+            .onChange(of: store.games) { _, games in
                 if selectedGameID == nil || !games.contains(where: { $0.id == selectedGameID }) {
                     selectedGameID = games.first?.id
                 }

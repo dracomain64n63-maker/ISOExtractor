@@ -86,9 +86,13 @@ struct LibraryView: View {
                 allowsMultipleSelection: false
             ) { result in
                 switch result {
-                case .success(let url):
+                case .success(let urls):
+                    guard let selectedFolder = urls.first else {
+                        importError = "No folder was selected."
+                        return
+                    }
                     Task {
-                        do { _ = try await store.importGODFolder(from: url) }
+                        do { _ = try await store.importGODFolder(from: selectedFolder) }
                         catch { importError = error.localizedDescription }
                     }
                 case .failure(let error):
