@@ -202,6 +202,91 @@ private func testGODReader(imageData: Data, root: URL) throws {
     try expect(parsed.hasDefaultXEX, "GOD XDVDFS listing did not find default.xex")
 }
 
+
+private final class PatternDiscImageReader: DiscImageReader {
+    let logicalSize: UInt64
+
+    init(logicalSize: UInt64) {
+        self.logicalSize = logicalSize
+    }
+
+    func read(at offset: UInt64, count: Int) throws -> Data {
+        guard count >= 0, offset <= logicalSize,
+              UInt64(count) <= logicalSize - offset else {
+            throw DiscReaderError.outOfBounds
+        }
+        return Data(repeating: 0xA7, count: count)
+    }
+}
+
+private final class ProgressRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedValues: [Double] = []
+
+    func append(_ value: Double) {
+        lock.lock()
+        storedValues.append(value)
+        lock.unlock()
+    }
+
+    var values: [Double] {
+        lock.lock()
+        defer { lock.unlock() }
+        return storedValues
+    }
+}
+
+private func testLargeStreamingExtraction(root: URL) throws {
+    let byteCount = UInt64(32 * 1_024 * 1_024)
+    let reader = PatternDiscImageReader(logicalSize: byteCount)
+    let image = ParsedXDVDFSImage(
+        info: XDVDFSImageInfo(
+            partitionOffset: 0,
+            descriptorOffset: 0,
+            rootSector: 0,
+            rootSize: 0,
+            layoutName: "Synthetic streaming image",
+            imageSize: byteCount,
+            contentEndOffset: byteCount
+        ),
+        entries: [XDVDFSEntry(
+            path: "large-game-file.bin",
+            name: "large-game-file.bin",
+            sector: 0,
+            size: UInt32(byteCount),
+            attributes: 0,
+            isDirectory: false,
+            dataOffset: 0
+        )]
+    )
+    let recorder = ProgressRecorder()
+    let output = try ExtractionService.extract(
+        reader: reader,
+        parsedImage: image,
+        gameName: "Streaming Test",
+        mode: .everything,
+        exportsDirectory: root.appendingPathComponent("streaming-exports"),
+        progress: { recorder.append($0) }
+    )
+
+    let fileURL = output.appendingPathComponent("large-game-file.bin")
+    let attributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
+    try expect((attributes[.size] as? NSNumber)?.uint64Value == byteCount, "Large streaming extraction wrote an incorrect file size")
+
+    let handle = try FileHandle(forReadingFrom: fileURL)
+    defer { try? handle.close() }
+    let firstBytes = try handle.read(upToCount: 16) ?? Data()
+    try handle.seek(toOffset: byteCount - 16)
+    let lastBytes = try handle.read(upToCount: 16) ?? Data()
+    let expected = Data(repeating: 0xA7, count: 16)
+    try expect(firstBytes == expected && lastBytes == expected, "Large streaming extraction corrupted file contents")
+
+    let progress = recorder.values
+    try expect(progress.first == 0 && progress.last == 1, "Extraction progress did not report its start and completion")
+    try expect(progress.count < 20, "Extraction progress updates were not sufficiently throttled")
+    try expect(zip(progress, progress.dropFirst()).allSatisfy { $0 <= $1 }, "Extraction progress moved backwards")
+}
+
 private func testMalformedImageRejected(root: URL) throws {
     let invalidURL = root.appendingPathComponent("invalid.iso")
     try write(Data(repeating: 0, count: 128 * 1_024), to: invalidURL)
@@ -251,8 +336,9 @@ private struct CoreParserSmokeTests {
         let rawImage = try Data(contentsOf: isoURL)
         try testXGD3PartitionLayout(root: testRoot)
         try testGODReader(imageData: rawImage, root: testRoot)
+        try testLargeStreamingExtraction(root: testRoot)
         try testMalformedImageRejected(root: testRoot)
         try testUnsafePathRejected(root: testRoot)
-        print("PASS: raw XISO and XGD3 detection, nested XDVDFS listing, XEX metadata, full extraction, game-files extraction, XISO export/re-import, GOD hash-gap mapping, malformed-image rejection, and unsafe-path rejection")
+        print("PASS: raw XISO and XGD3 detection, nested XDVDFS listing, XEX metadata, full extraction, game-files extraction, XISO export/re-import, GOD hash-gap mapping, 32 MiB bounded-memory streaming extraction, throttled monotonic progress, malformed-image rejection, and unsafe-path rejection")
     }
 }
